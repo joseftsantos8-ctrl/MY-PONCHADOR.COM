@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial Ponches - 80764</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header>
+  <h1>Historial de Ponches</h1>
+  <div class="info-personal">
+    Jeneufry Areche De Los Santos – Código 80764
+  </div>
+  <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Volver a ponchar</a>
+</header>
+
+<div class="card">
+  <div class="diag" id="diag">Cargando registros...</div>
+
+  <table id="historial">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Entrada</th>
+        <th>Salida</th>
+        <th>Total</th>
+        <th>Efectivas</th>
+        <th>Extras</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div style="text-align:center; margin:2rem 0;">
+    <button id="btnExport" class="export-main-btn">
+      <i class="fas fa-file-excel"></i> Exportar todo a Excel
+    </button>
+  </div>
+</div>
+
+<!-- Barra lateral (misma que en index) -->
+<div class="sidebar">
+  <a href="index.html" title="Volver a ponchar" class="sidebar-btn">
+    <i class="fas fa-clock"></i>
+  </a>
+  <button id="btnExportSide" title="Exportar a Excel" class="sidebar-btn">
+    <i class="fas fa-file-excel"></i>
+  </button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
+
+<header>
+  <h1>Historial de Ponches</h1>
+  <div class="info-personal">
+    Jeneufry Areche De Los Santos – Código 80764
+  </div>
+  
+  <!-- Cambiado de <a> a <button> con enlace via JS o directo -->
+  <button class="back-btn" onclick="window.location.href='index.html'">
+    <i class="fas fa-arrow-left"></i> Volver al Ponchador
+  </button>
+</header>

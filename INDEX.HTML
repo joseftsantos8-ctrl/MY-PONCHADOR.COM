@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ponchador - Login</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #8b5cf6;
+      --dark: #1f2937;
+      --light: #f3f4f6;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      padding: 2rem;
+      width: 100%;
+      max-width: 440px;
+    }
+    h1 { text-align: center; margin-bottom: 1.8rem; color: var(--dark); }
+    .form-group { margin-bottom: 1.3rem; }
+    label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 0.9rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 0.8rem;
+    }
+    #btnLogin { background: var(--primary); color: white; }
+    #btnCreate { background: var(--success); color: white; }
+    #btnBack { background: #6b7280; color: white; }
+    .message { margin: 1.2rem 0; padding: 0.9rem; border-radius: 8px; text-align: center; font-weight: 500; }
+    .error { background: #fee2e2; color: #991b1b; }
+    .success { background: #d1fae5; color: #065f46; }
+    .hidden { display: none !important; }
+    #main-app { max-width: 720px; margin: 1rem auto; }
+    #userProfile {
+      background: #f8fafc;
+      padding: 1.2rem;
+      border-radius: 10px;
+      margin: 1rem 0;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      border-left: 4px solid var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Pantalla de Login / Registro -->
+<div id="auth-screen" class="card">
+  <h1><i class="fas fa-clock"></i> Ponchador</h1>
+  
+  <div id="login-form">
+    <div class="form-group">
+      <label>Código de empleado</label>
+      <input type="text" id="inputCodigo" placeholder="Ej: 80764" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="inputPass" placeholder="••••••••">
+    </div>
+    <button id="btnLogin">Iniciar sesión</button>
+    <div id="login-message" class="message"></div>
+    <p style="text-align:center; margin-top:1.2rem;">
+      ¿No tienes cuenta? <a href="#" id="linkRegister">Crear usuario</a>
+    </p>
+  </div>
+
+  <div id="register-form" class="hidden">
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="regNombre" placeholder="Nombre">
+    </div>
+    <div class="form-group">
+      <label>Apellido</label>
+      <input type="text" id="regApellido" placeholder="Apellido">
+    </div>
+    <div class="form-group">
+      <label>Código de empleado</label>
+      <input type="text" id="regCodigo" placeholder="Ej: 80764">
+    </div>
+    <div class="form-group">
+      <label>Cargo / Puesto</label>
+      <input type="text" id="regCargo" placeholder="Ej: Asistente POP, Supervisor, Operario...">
+    </div>
+    <div class="form-group">
+      <label>Hora de entrada habitual</label>
+      <select id="regEntrada">
+        <option value="">Selecciona hora de entrada</option>
+        <option value="6:00am">6:00am</option>
+        <option value="7:00am">7:00am</option>
+        <option value="8:00am">8:00am</option>
+        <option value="9:00am">9:00am</option>
+        <option value="10:00am">10:00am</option>
+        <option value="11:00am">11:00am</option>
+        <option value="12:00pm">12:00pm</option>
+        <option value="1:00pm">1:00pm</option>
+        <option value="2:00pm">2:00pm</option>
+        <option value="3:00pm">3:00pm</option>
+        <option value="4:00pm">4:00pm</option>
+        <option value="5:00pm">5:00pm</option>
+        <option value="6:00pm">6:00pm</option>
+        <option value="7:00pm">7:00pm</option>
+        <option value="8:00pm">8:00pm</option>
+        <option value="9:00pm">9:00pm</option>
+        <option value="10:00pm">10:00pm</option>
+        <option value="11:00pm">11:00pm</option>
+        <option value="12:00am">12:00am</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Hora de salida habitual</label>
+      <select id="regSalida">
+        <option value="">Selecciona hora de salida</option>
+        <option value="6:00am">6:00am</option>
+        <option value="7:00am">7:00am</option>
+        <option value="8:00am">8:00am</option>
+        <option value="9:00am">9:00am</option>
+        <option value="10:00am">10:00am</option>
+        <option value="11:00am">11:00am</option>
+        <option value="12:00pm">12:00pm</option>
+        <option value="1:00pm">1:00pm</option>
+        <option value="2:00pm">2:00pm</option>
+        <option value="3:00pm">3:00pm</option>
+        <option value="4:00pm">4:00pm</option>
+        <option value="5:00pm">5:00pm</option>
+        <option value="6:00pm">6:00pm</option>
+        <option value="7:00pm">7:00pm</option>
+        <option value="8:00pm">8:00pm</option>
+        <option value="9:00pm">9:00pm</option>
+        <option value="10:00pm">10:00pm</option>
+        <option value="11:00pm">11:00pm</option>
+        <option value="12:00am">12:00am</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="regPass" placeholder="Mínimo 4 caracteres">
+    </div>
+    <button id="btnCreate">Crear cuenta</button>
+    <button id="btnBack">Volver</button>
+    <div id="register-message" class="message"></div>
+  </div>
+</div>
+
+<!-- Aplicación principal (ponchador) -->
+<div id="main-app" class="hidden">
+  <header style="background:#1e40af; color:white; padding:1.5rem; text-align:center; border-radius:12px;">
+    <h2>Ponchador Diario</h2>
+    <div id="userInfo"></div>
+  </header>
+
+  <div style="background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); padding:1.5rem; margin:1.5rem auto;">
+    <div id="userProfile">
+      <strong>Perfil del usuario:</strong><br>
+      <div id="profileDetails"></div>
+    </div>
+
+    <div style="background:#ecfdf5; padding:1rem; border-radius:10px; margin-bottom:1.5rem;">
+      <strong>Jornada normal:</strong> 7 horas efectivas<br>
+      <strong>Break:</strong> 1 hora (se resta si total ≥ 5 h)
+    </div>
+
+    <div id="status" style="background:#fefce8; padding:1.2rem; border-radius:10px; text-align:center; min-height:80px; font-size:1.2rem;">
+      Cargando...
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:2rem 0;">
+      <button id="btnEntrada" style="background:var(--primary); color:white; padding:1.6rem; font-size:1.6rem; border:none; border-radius:12px; cursor:pointer;">
+        <i class="fas fa-sign-in-alt"></i> ENTRADA
+      </button>
+      <button id="btnSalida" style="background:var(--warning); color:white; padding:1.6rem; font-size:1.6rem; border:none; border-radius:12px; cursor:pointer;">
+        <i class="fas fa-sign-out-alt"></i> SALIDA
+      </button>
+    </div>
+
+    <button id="btnClearToday" style="background:var(--danger); color:white; width:100%; padding:1rem; font-size:1.1rem; border:none; border-radius:10px; cursor:pointer; margin-bottom:1rem;">
+      <i class="fas fa-trash-alt"></i> Borrar registro de hoy
+    </button>
+
+    <button id="btnExport" style="background:var(--accent); color:white; width:100%; padding:1.2rem; font-size:1.2rem; border:none; border-radius:10px; cursor:pointer; margin-bottom:1rem;">
+      <i class="fas fa-file-excel"></i> Exportar a Excel
+    </button>
+
+    <button id="btnLogout" style="background:#6b7280; color:white; width:100%; padding:1rem; font-size:1.1rem; border:none; border-radius:10px; cursor:pointer;">
+      Cerrar sesión
+    </button>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// IndexedDB – usuarios y ponches
+// ──────────────────────────────────────────────
+
+let db;
+const DB_NAME = "PonchadorApp";
+const USER_STORE = "usuarios";
+const PONCHE_STORE = "ponches";
+
+const hoy = new Date().toLocaleDateString("es-DO", {year:'numeric', month:'2-digit', day:'2-digit'});
+
+let currentUser = null;
+
+// ─── DB ────────────────────────────────────────
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains(USER_STORE)) {
+        db.createObjectStore(USER_STORE, { keyPath: "codigo" });
+      }
+      if (!db.objectStoreNames.contains(PONCHE_STORE)) {
+        db.createObjectStore(PONCHE_STORE, { keyPath: "fecha" });
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(); };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function getUser(codigo) {
+  return new Promise(r => {
+    const tx = db.transaction(USER_STORE, "readonly");
+    const req = tx.objectStore(USER_STORE).get(codigo);
+    req.onsuccess = () => r(req.result);
+    req.onerror = () => r(null);
+  });
+}
+
+async function saveUser(user) {
+  return new Promise(resolve => {
+    const tx = db.transaction(USER_STORE, "readwrite");
+    tx.objectStore(USER_STORE).put(user);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  });
+}
+
+async function getPonches() {
+  if (!db || !currentUser) return [];
+  return new Promise(r => {
+    const tx = db.transaction(PONCHE_STORE, "readonly");
+    const req = tx.objectStore(PONCHE_STORE).getAll();
+    req.onsuccess = () => r(req.result || []);
+    req.onerror = () => r([]);
+  });
+}
+
+async function savePonche(reg) {
+  if (!db || !currentUser) return false;
+  return new Promise(resolve => {
+    const tx = db.transaction(PONCHE_STORE, "readwrite");
+    tx.objectStore(PONCHE_STORE).put(reg);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  });
+}
+
+async function deleteTodayPonche() {
+  if (!db || !currentUser) return;
+  return new Promise(resolve => {
+    const tx = db.transaction(PONCHE_STORE, "readwrite");
+    tx.objectStore(PONCHE_STORE).delete(hoy);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  });
+}
+
+function formatHour(date) {
+  return date.toLocaleTimeString("es-DO", {hour12:true, hour:"numeric", minute:"2-digit"});
+}
+
+function calc(entrada, salida) {
+  let minE = entrada.getHours()*60 + entrada.getMinutes();
+  let minS = salida.getHours()*60 + salida.getMinutes();
+  if (minS < minE) minS += 1440;
+  let totalH = (minS - minE) / 60;
+  let efectivas = totalH >= 5 ? totalH - 1 : totalH;
+  let extras = Math.max(0, efectivas - 7);
+  return { total: totalH.toFixed(2), efectivas: efectivas.toFixed(2), extras: extras.toFixed(2) };
+}
+
+// ─── UI Login / Registro ───────────────────────
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+const loginMsg = document.getElementById("login-message");
+const regMsg = document.getElementById("register-message");
+
+document.getElementById("linkRegister").onclick = e => {
+  e.preventDefault();
+  loginForm.classList.add("hidden");
+  registerForm.classList.remove("hidden");
+};
+
+document.getElementById("btnBack").onclick = () => {
+  registerForm.classList.add("hidden");
+  loginForm.classList.remove("hidden");
+  regMsg.innerHTML = "";
+};
+
+document.getElementById("btnLogin").onclick = async () => {
+  const codigo = document.getElementById("inputCodigo").value.trim();
+  const pass = document.getElementById("inputPass").value;
+
+  if (!codigo || !pass) {
+    loginMsg.innerHTML = '<div class="error">Ingresa código y contraseña</div>';
+    return;
+  }
+
+  const user = await getUser(codigo);
+  if (!user) {
+    loginMsg.innerHTML = '<div class="error">El usuario no está registrado.<br>¿Quieres crear uno?</div>';
+    return;
+  }
+
+  if (user.password !== pass) {
+    loginMsg.innerHTML = '<div class="error">Contraseña incorrecta</div>';
+    return;
+  }
+
+  currentUser = user;
+  document.getElementById("auth-screen").classList.add("hidden");
+  document.getElementById("main-app").classList.remove("hidden");
+
+  document.getElementById("userInfo").innerHTML = `Bienvenido, ${user.nombre} ${user.apellido}`;
+  document.getElementById("profileDetails").innerHTML = `
+    <strong>Cargo:</strong> ${user.cargo || 'No especificado'}<br>
+    <strong>Horario habitual:</strong><br>
+    Entrada: ${user.horarioEntrada || 'No especificado'}<br>
+    Salida: ${user.horarioSalida || 'No especificado'}<br>
+    <strong>Código:</strong> ${user.codigo}
+  `;
+
+  loadPonches();
+};
+
+document.getElementById("btnCreate").onclick = async () => {
+  const nombre   = document.getElementById("regNombre").value.trim();
+  const apellido = document.getElementById("regApellido").value.trim();
+  const codigo   = document.getElementById("regCodigo").value.trim();
+  const cargo    = document.getElementById("regCargo").value.trim();
+  const entrada  = document.getElementById("regEntrada").value;
+  const salida   = document.getElementById("regSalida").value;
+  const pass     = document.getElementById("regPass").value;
+
+  if (!nombre || !apellido || !codigo || !cargo || !entrada || !salida || !pass || pass.length < 4) {
+    regMsg.innerHTML = '<div class="error">Completa TODOS los campos (incluyendo horas de entrada y salida)</div>';
+    return;
+  }
+
+  const exists = await getUser(codigo);
+  if (exists) {
+    regMsg.innerHTML = '<div class="error">Ese código de empleado ya está registrado</div>';
+    return;
+  }
+
+  const newUser = {
+    codigo,
+    nombre,
+    apellido,
+    cargo,
+    horarioEntrada: entrada,
+    horarioSalida: salida,
+    password: pass
+  };
+
+  const ok = await saveUser(newUser);
+  if (ok) {
+    regMsg.innerHTML = '<div class="success">Usuario creado con éxito.<br>Vuelve e inicia sesión.</div>';
+    setTimeout(() => {
+      registerForm.classList.add("hidden");
+      loginForm.classList.remove("hidden");
+      regMsg.innerHTML = "";
+      document.querySelectorAll('#register-form input, #register-form select').forEach(el => el.value = '');
+    }, 2800);
+  } else {
+    regMsg.innerHTML = '<div class="error">Error al guardar usuario</div>';
+  }
+};
+
+// ─── Ponchador ─────────────────────────────────
+async function loadPonches() {
+  const registros = await getPonches();
+  const reg = registros.find(r => r.fecha === hoy);
+
+  let html = reg?.entrada
+    ? `Entrada: <b>${reg.entrada.hora}</b>`
+    : "Aún no has ponchado hoy";
+
+  if (reg?.salida) {
+    const d = calc(new Date(reg.entrada.full), new Date(reg.salida.full));
+    html += `<br>Salida: <b>${reg.salida.hora}</b><br>Efectivas: <b>${d.efectivas} h</b>`;
+    if (d.extras > 0) html += ` +${d.extras} extras`;
+  } else if (reg?.entrada) {
+    html += "<br>Esperando salida...";
+  }
+
+  document.getElementById("status").innerHTML = html;
+}
+
+document.getElementById("btnEntrada").onclick = async () => {
+  if (!currentUser) return alert("Debes iniciar sesión primero");
+  const registros = await getPonches();
+  let reg = registros.find(r => r.fecha === hoy) || { fecha: hoy, entrada: null, salida: null };
+
+  if (reg.entrada) {
+    document.getElementById("status").innerHTML = "Ya registraste entrada hoy";
+    return;
+  }
+
+  const ahora = new Date();
+  reg.entrada = { hora: formatHour(ahora), full: ahora.toISOString() };
+  await savePonche(reg);
+  loadPonches();
+  document.getElementById("status").innerHTML += '<br><span style="color:#10b981; font-weight:bold;">✓ Entrada registrada</span>';
+};
+
+document.getElementById("btnSalida").onclick = async () => {
+  if (!currentUser) return alert("Debes iniciar sesión primero");
+  const registros = await getPonches();
+  const reg = registros.find(r => r.fecha === hoy);
+
+  if (!reg?.entrada) {
+    document.getElementById("status").innerHTML = "Primero registra la entrada";
+    return;
+  }
+  if (reg.salida) {
+    document.getElementById("status").innerHTML = "Ya registraste salida hoy";
+    return;
+  }
+
+  const ahora = new Date();
+  reg.salida = { hora: formatHour(ahora), full: ahora.toISOString() };
+  await savePonche(reg);
+  loadPonches();
+  document.getElementById("status").innerHTML += '<br><span style="color:#10b981; font-weight:bold;">✓ Salida registrada – jornada cerrada</span>';
+};
+
+document.getElementById("btnClearToday").onclick = async () => {
+  if (!currentUser) return alert("Debes iniciar sesión primero");
+  if (!confirm("¿Borrar registro de HOY?")) return;
+  await deleteTodayPonche();
+  loadPonches();
+  document.getElementById("status").innerHTML = "Registro de hoy eliminado";
+};
+
+document.getElementById("btnExport").onclick = async () => {
+  if (!currentUser) return alert("Debes iniciar sesión primero");
+  const registros = await getPonches();
+  const data = registros.filter(r => r.entrada && r.salida).map(r => {
+    const d = calc(new Date(r.entrada.full), new Date(r.salida.full));
+    return {
+      Fecha: r.fecha,
+      Entrada: r.entrada.hora,
+      Salida: r.salida.hora,
+      "Total h": d.total,
+      "Efectivas h": d.efectivas,
+      "Extras h": d.extras
+    };
+  });
+
+  if (data.length === 0) {
+    alert("No hay ponches completos");
+    return;
+  }
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Ponches");
+  XLSX.writeFile(wb, `Ponches_${currentUser.codigo}_${new Date().toISOString().slice(0,10)}.xlsx`);
+};
+
+document.getElementById("btnLogout").onclick = () => {
+  currentUser = null;
+  document.getElementById("main-app").classList.add("hidden");
+  document.getElementById("auth-screen").classList.remove("hidden");
+  document.getElementById("inputCodigo").value = "";
+  document.getElementById("inputPass").value = "";
+  loginMsg.innerHTML = "";
+};
+
+// Inicio
+(async () => {
+  try {
+    await openDB();
+  } catch(e) {
+    alert("Error al iniciar base de datos");
+  }
+})();
+</script>
+</body>
+</html>
